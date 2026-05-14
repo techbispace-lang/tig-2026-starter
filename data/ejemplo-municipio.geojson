@@ -1,0 +1,28 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "fuente": "POLIGONO DIDACTICO de ejemplo — reemplazar con datos reales de GeoBolivia",
+    "advertencia": "NO ES UN MUNICIPIO REAL. Es un poligono de muestra para que la plantilla cargue.",
+    "como_reemplazar": "Descarga el limite de tu municipio desde geo.gob.bo o gadm.org y reemplaza este archivo",
+    "srid": 4326
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Municipio de Ejemplo",
+        "departamento": "Bolivia"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-65.60, -16.45],
+          [-65.40, -16.45],
+          [-65.40, -16.55],
+          [-65.60, -16.55],
+          [-65.60, -16.45]
+        ]]
+      }
+    }
+  ]
+}

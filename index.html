@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mini-Observatorio Municipal — TIG 2026</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; font-family: system-ui, sans-serif; }
+    #app { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+    header {
+      background: #1E8449; color: #fff;
+      padding: 10px 16px; display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px;
+    }
+    header h1 { margin: 0; font-size: 16px; }
+    header small { opacity: 0.85; }
+    #map { width: 100%; height: 100%; }
+    .panel {
+      position: absolute; top: 80px; right: 12px;
+      background: #fff; padding: 12px 14px; border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15); font-size: 13px; max-width: 280px;
+    }
+    .panel h2 { margin: 0 0 6px; font-size: 14px; color: #1E8449; }
+    .panel small { color: #888; }
+    @media (max-width: 600px) {
+      .panel { left: 12px; right: 12px; max-width: none; top: auto; bottom: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div>
+        <h1>Mini-Observatorio de <span id="nombreMunicipio">(tu municipio)</span></h1>
+        <small id="preguntaResp">Pregunta: (escribi aqui la pregunta que respondes)</small>
+      </div>
+      <small>TIG 2026 — Ing. Geografica</small>
+    </header>
+    <div id="map"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Respuesta clave</h2>
+    <p id="respuestaCorta" style="margin:0 0 8px;">
+      Reemplaza este texto con la <b>respuesta concreta</b> a tu pregunta.
+      Ej: "<i>El 14% de las escuelas estan a mas de 1 km del centro de salud mas cercano.</i>"
+    </p>
+    <small>Fuente: <span id="fuenteDatos">GeoBolivia, INE, OSM (fecha)</span></small>
+  </div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script>
+    // ============================================================
+    // EDITAR ESTAS 3 LINEAS CON LOS DATOS DE TU MUNICIPIO
+    // ============================================================
+    const NOMBRE_MUNICIPIO = 'Tu Municipio';
+    const PREGUNTA = 'Que escuelas estan a mas de 1km de un centro de salud?';
+    const CENTRO = [-65.5, -16.5];   // [lng, lat] aprox de tu municipio
+    const ZOOM_INICIAL = 11;
+    // ============================================================
+
+    document.getElementById('nombreMunicipio').textContent = NOMBRE_MUNICIPIO;
+    document.getElementById('preguntaResp').textContent = 'Pregunta: ' + PREGUNTA;
+
+    const map = new maplibregl.Map({
+      container: 'map',
+      style: {
+        version: 8,
+        sources: {
+          osm: {
+            type: 'raster',
+            tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+            tileSize: 256,
+            attribution: '© OpenStreetMap contributors'
+          }
+        },
+        layers: [{ id: 'osm', type: 'raster', source: 'osm' }]
+      },
+      center: CENTRO,
+      zoom: ZOOM_INICIAL
+    });
+
+    map.addControl(new maplibregl.NavigationControl(), 'top-left');
+    map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
+
+    map.on('load', async () => {
+      // Cargar el limite del municipio
+      try {
+        const muni = await fetch('data/ejemplo-municipio.geojson').then(r => r.json());
+        map.addSource('municipio', { type: 'geojson', data: muni });
+        map.addLayer({
+          id: 'municipio-fill',
+          type: 'fill',
+          source: 'municipio',
+          paint: { 'fill-color': '#1E8449', 'fill-opacity': 0.10 }
+        });
+        map.addLayer({
+          id: 'municipio-line',
+          type: 'line',
+          source: 'municipio',
+          paint: { 'line-color': '#1E8449', 'line-width': 2 }
+        });
+      } catch (e) {
+        console.warn('No se pudo cargar municipio:', e);
+      }
+
+      // ============================================================
+      // AQUI AGREGA TUS PROPIAS CAPAS
+      // Ejemplo: escuelas, centros de salud, focos de calor, etc.
+      //
+      // map.addSource('escuelas', { type: 'geojson', data: '...' });
+      // map.addLayer({ id: 'escuelas-pt', type: 'circle', ... });
+      // ============================================================
+    });
+  </script>
+</body>
+</html>

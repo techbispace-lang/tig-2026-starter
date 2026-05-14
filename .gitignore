@@ -1,0 +1,26 @@
+# Datos crudos pesados (no commitear, citarlos en informe)
+data/raw/
+*.tif
+*.tiff
+*.zip
+*.7z
+
+# Builds y caches
+node_modules/
+.cache/
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/
+.idea/
+
+# Credenciales (nunca commitearlas)
+.env
+.env.local
+credentials.json
+service-account*.json
+
+# Output local
+informe/*.pdf
+!informe/informe-FINAL.pdf
